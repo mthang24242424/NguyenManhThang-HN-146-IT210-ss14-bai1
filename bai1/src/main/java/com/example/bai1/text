@@ -1,0 +1,19 @@
+Phần 1 – Phân tích logic
+Trong đoạn code hiện tại:
+Session nhưng không hề bắt đầu Transaction (beginTransaction()).
+
+Khi gọi session.update(order), Hibernate ngay lập tức flush thay đổi xuống DB (tùy cấu hình),
+dẫn đến trạng thái đơn hàng bị cập nhật thành "PAID".
+
+Sau đó, hệ thống gặp lỗi (RuntimeException) trước khi trừ tiền trong ví.
+
+Vì không có Transaction bao bọc, không có cơ chế rollback để hủy bỏ thay đổi đã ghi.
+Kết quả: đơn hàng đã đổi trạng thái nhưng ví chưa bị trừ.
+
+Vòng đời Transaction bị thiếu:
+
+session.beginTransaction() để bắt đầu giao dịch.
+
+transaction.commit() để xác nhận khi mọi thao tác thành công.
+
+transaction.rollback() để hoàn tác khi có lỗi.
